@@ -5,6 +5,7 @@ import {
   CloudOff,
   Flame,
   KanbanSquare,
+  ListTodo,
   Moon,
   Plus,
   RefreshCw,
@@ -28,6 +29,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: TabId; label: string; icon: typeof Flame }[] = [
   { id: 'today', label: 'Hoje', icon: Flame },
+  { id: 'todo', label: 'Tarefas', icon: ListTodo },
   { id: 'schedule', label: 'Agenda', icon: CalendarDays },
   { id: 'kanban', label: 'Kanban', icon: KanbanSquare },
   { id: 'stats', label: 'Métricas', icon: BarChart3 }
@@ -176,7 +178,7 @@ export function Navbar({
 
       {/* Bottom Navigation Mobile-First */}
       <nav
-        className={`pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t backdrop-blur-md md:hidden ${
+        className={`pb-safe fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t backdrop-blur-md md:hidden ${
           isLight
             ? 'border-slate-200 bg-white/95 text-slate-600'
             : 'border-slate-800 bg-slate-950/95 text-slate-400'

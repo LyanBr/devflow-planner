@@ -39,15 +39,21 @@ export function KanbanView({
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<TaskStatus | null>(null);
 
-  const filteredTasks = tasks.filter((t) => {
+const filteredTasks = tasks.filter((t) => {
+    if (!t.projectId) return false;
+
     if (projectFilter !== 'all' && t.projectId !== projectFilter) return false;
     if (kindFilter !== 'all' && t.kind !== kindFilter) return false;
+
     const q = search.trim().toLowerCase();
+
     if (q && !`${t.title} ${t.notes}`.toLowerCase().includes(q)) return false;
+
     return true;
   });
 
   const renderTaskCard = (task: PlannerTask, colIndex: number) => {
+    if (!task.projectId) return null;
     const project = getProjectById(task.projectId);
     const prevCol = colIndex > 0 ? KANBAN_COLUMNS[colIndex - 1] : null;
     const nextCol = colIndex < KANBAN_COLUMNS.length - 1 ? KANBAN_COLUMNS[colIndex + 1] : null;
@@ -224,7 +230,7 @@ export function KanbanView({
 
       {/* Mobile: tabs por coluna */}
       <div className="space-y-3 lg:hidden">
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-5 gap-1.5">
           {KANBAN_COLUMNS.map((col) => {
             const count = filteredTasks.filter((t) => t.status === col.id).length;
             const active = mobileColumn === col.id;

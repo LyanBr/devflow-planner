@@ -28,7 +28,7 @@ export function TaskModal({
   onSave
 }: TaskModalProps) {
   const [title, setTitle] = useState('');
-  const [projectId, setProjectId] = useState(defaultProjectId);
+  const [projectId, setProjectId] = useState<string | null>(defaultProjectId);
   const [kind, setKind] = useState<TaskKind>('project');
   const [status, setStatus] = useState<TaskStatus>('todo');
   const [estimate, setEstimate] = useState(60);
@@ -70,7 +70,7 @@ export function TaskModal({
             onSave({
               id: initialTask?.id,
               title: title.trim(),
-              projectId,
+              projectId: projectId || null,
               kind,
               status,
               estimate: Number(estimate) || 60,
@@ -95,10 +95,11 @@ export function TaskModal({
             <div>
               <label className="mb-1 block text-xs font-semibold opacity-75">Projeto</label>
               <select
-                value={projectId}
+                value={projectId ?? ''}
                 onChange={(e) => setProjectId(e.target.value)}
                 className={`w-full rounded-xl border px-3 py-2 text-sm outline-none ${fieldBg}`}
               >
+                <option value="">Sem projeto</option>
                 {PROJECTS.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.code}: {p.title}
