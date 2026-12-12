@@ -6,7 +6,8 @@ import {
   Trash2,
   ListTodo,
   BookOpen,
-  Code2
+  Code2,
+  CheckCircle2
 } from 'lucide-react';
 
 
@@ -260,9 +261,13 @@ const progressTasks = generalTasks.filter(
               <article
                 key={task.id}
                 className={`rounded-xl border p-4 transition ${
-                  isLight
-                    ? 'border-slate-200 bg-white'
-                    : 'border-slate-800 bg-slate-900'
+                  task.status === 'done'
+                     ? isLight
+                        ? 'border-emerald-200 bg-emerald-50/50'
+                        : 'border-emerald-900/50 bg-emerald-950/20'
+                    : isLight
+                        ? 'border-slate-200 bg-white'
+                         : 'border-slate-800 bg-slate-900'
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -287,11 +292,19 @@ const progressTasks = generalTasks.filter(
                       
                     </div>
 
-                    <h4 className={`mt-2 font-semibold ${
-                      task.status === 'done' ? 'text-slate-500 line-through' : ''
-                    }`}>
-                      {task.title}
-                    </h4>
+                    <div className="mt-2 flex items-center gap-2">
+  {task.status === 'done' && (
+    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+  )}
+
+  <h4 className={`font-semibold ${
+    task.status === 'done'
+      ? 'text-emerald-600 line-through dark:text-emerald-400'
+      : ''
+  }`}>
+    {task.title}
+  </h4>
+</div>
 
                     {task.notes && (
                       <p className="mt-1 text-sm text-slate-500">
