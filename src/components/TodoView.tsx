@@ -23,6 +23,7 @@ interface TodoViewProps {
 
 type TypeFilter = 'all' | 'study' | 'project';
 type StatusFilter = 'all' | 'pending' | 'progress' | 'done';
+type SortOption = 'default' | 'title' | 'estimate-asc' | 'estimate-desc';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: 'Pendente',
@@ -43,9 +44,10 @@ export function TodoView({
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
 
 
-  const filteredTasks = useMemo(() => {
+const filteredTasks = useMemo(() => {
   return tasks.filter((task) => {
     // A To-do List aceita somente tarefas sem projeto.
     if (task.projectId !== null) {
@@ -84,12 +86,38 @@ export function TodoView({
     return true;
   });
 }, [tasks, search, typeFilter, statusFilter]);
+
+const sortedTasks = useMemo(() => {
+  const result = [...filteredTasks];
+
+  if (sortBy === 'title') {
+    result.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  }
+
+  if (sortBy === 'estimate-asc') {
+    result.sort((a, b) => a.estimate - b.estimate);
+  }
+
+  if (sortBy === 'estimate-desc') {
+    result.sort((a, b) => b.estimate - a.estimate);
+  }
+
+  return result;
+}, [filteredTasks, sortBy]);
+
   
 
   const generalTasks = tasks.filter((task) => task.projectId === null);
 
 const completedTasks = generalTasks.filter(
   (task) => task.status === 'done'
+).length;
+const pendingTasks = generalTasks.filter(
+  (task) => task.status === 'todo'
+).length;
+
+const progressTasks = generalTasks.filter(
+  (task) => task.status === 'studying' || task.status === 'doing'
 ).length;
 
   const getStatusColor = (status: TaskStatus) => {
@@ -117,17 +145,38 @@ const completedTasks = generalTasks.filter(
           </p>
         </div>
 
-        <div className={`rounded-xl border px-4 py-3 ${
-          isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
-        }`}>
-          <p className="text-xs text-slate-500">Tarefas concluídas</p>
-          <p className="text-xl font-bold">
-            {completedTasks} <span className="text-sm font-normal text-slate-500">/ {generalTasks.length}</span>
-          </p>
-        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+  <div className={`rounded-xl border px-3 py-3 ${
+    isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
+  }`}>
+    <p className="text-xs text-slate-500">Total</p>
+    <p className="text-xl font-bold">{generalTasks.length}</p>
+  </div>
+
+  <div className={`rounded-xl border px-3 py-3 ${
+    isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
+  }`}>
+    <p className="text-xs text-slate-500">Pendentes</p>
+    <p className="text-xl font-bold text-amber-500">{pendingTasks}</p>
+  </div>
+
+  <div className={`rounded-xl border px-3 py-3 ${
+    isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
+  }`}>
+    <p className="text-xs text-slate-500">Em andamento</p>
+    <p className="text-xl font-bold text-sky-500">{progressTasks}</p>
+  </div>
+
+  <div className={`rounded-xl border px-3 py-3 ${
+    isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
+  }`}>
+    <p className="text-xs text-slate-500">Concluídas</p>
+    <p className="text-xl font-bold text-emerald-500">{completedTasks}</p>
+  </div>
+</div>
       </div>
 
-      <div className={`grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-3 ${
+      <div className={`grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-4 ${
         isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
       }`}>
         <div className="relative">
@@ -169,6 +218,20 @@ const completedTasks = generalTasks.filter(
           <option value="progress">Em andamento</option>
           <option value="done">Concluídas</option>
         </select>
+        <select
+  value={sortBy}
+  onChange={(event) => setSortBy(event.target.value as SortOption)}
+  className={`rounded-xl border px-3 py-2 text-sm ${
+    isLight
+      ? 'border-slate-200 bg-slate-50'
+      : 'border-slate-700 bg-slate-950'
+  }`}
+>
+  <option value="default">Ordem padrão</option>
+  <option value="title">Título (A–Z)</option>
+  <option value="estimate-asc">Menor estimativa</option>
+  <option value="estimate-desc">Maior estimativa</option>
+</select>
 
       </div>
 
@@ -176,11 +239,11 @@ const completedTasks = generalTasks.filter(
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">Lista de tarefas</h3>
           <span className="text-xs text-slate-500">
-            {filteredTasks.length} resultado(s)
+            {sortedTasks.length} resultado(s)
           </span>
         </div>
 
-        {filteredTasks.length === 0 ? (
+        {sortedTasks.length === 0 ? (
           <div className={`rounded-2xl border border-dashed p-10 text-center ${
             isLight ? 'border-slate-300' : 'border-slate-700'
           }`}>
@@ -191,7 +254,7 @@ const completedTasks = generalTasks.filter(
             </p>
           </div>
         ) : (
-          filteredTasks.map((task) => {
+          sortedTasks.map((task) => {
            
             return (
               <article
