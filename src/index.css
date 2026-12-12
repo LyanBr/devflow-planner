@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.theme-light {
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+}
+
+/* Safe area padding para celulares com notch / barra inferior */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
