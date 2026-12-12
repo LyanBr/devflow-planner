@@ -109,6 +109,11 @@ const sortedTasks = useMemo(() => {
   
 
   const generalTasks = tasks.filter((task) => task.projectId === null);
+  const hasTasks = generalTasks.length > 0;
+const hasActiveFilters =
+  search.trim() !== '' ||
+  typeFilter !== 'all' ||
+  statusFilter !== 'all';
 
 const completedTasks = generalTasks.filter(
   (task) => task.status === 'done'
@@ -244,119 +249,157 @@ const progressTasks = generalTasks.filter(
           </span>
         </div>
 
-        {sortedTasks.length === 0 ? (
-          <div className={`rounded-2xl border border-dashed p-10 text-center ${
-            isLight ? 'border-slate-300' : 'border-slate-700'
-          }`}>
-            <ListTodo className="mx-auto mb-3 h-8 w-8 text-slate-500" />
-            <p className="font-semibold">Nenhuma tarefa encontrada</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Experimente alterar os filtros ou adicionar uma nova tarefa.
-            </p>
-          </div>
-        ) : (
-          sortedTasks.map((task) => {
-           
-            return (
-              <article
-                key={task.id}
-                className={`rounded-xl border p-4 transition ${
-                  task.status === 'done'
-                     ? isLight
-                        ? 'border-emerald-200 bg-emerald-50/50'
-                        : 'border-emerald-900/50 bg-emerald-950/20'
-                    : isLight
-                        ? 'border-slate-200 bg-white'
-                         : 'border-slate-800 bg-slate-900'
-                }`}
-              >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-md px-2 py-1 text-xs font-semibold ${
-                        task.kind === 'study'
-                          ? 'bg-violet-500/15 text-violet-500'
-                          : 'bg-indigo-500/15 text-indigo-500'
-                      }`}>
-                        {task.kind === 'study' ? (
-                          <span className="inline-flex items-center gap-1">
-                            <BookOpen className="h-3 w-3" /> Estudo
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1">
-                            <Code2 className="h-3 w-3" /> Projeto
-                          </span>
-                        )}
-                      </span>
+        
+{sortedTasks.length === 0 ? (
+  <div
+    className={`rounded-2xl border border-dashed p-10 text-center ${
+      isLight
+        ? 'border-slate-300 bg-white'
+        : 'border-slate-700 bg-slate-900'
+    }`}
+  >
+    <ListTodo className="mx-auto mb-3 h-10 w-10 text-slate-400" />
 
-                      
-                    </div>
+    {!hasTasks ? (
+      <>
+        <p className="font-semibold">Sua lista está vazia!</p>
 
-                    <div className="mt-2 flex items-center gap-2">
-  {task.status === 'done' && (
-    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-  )}
+        <p className="mt-1 text-sm text-slate-500">
+          Você ainda não possui tarefas gerais cadastradas.
+          Adicione sua primeira tarefa para começar a se organizar.
+        </p>
+      </>
+    ) : (
+      <>
+        <p className="font-semibold">Nenhuma tarefa encontrada</p>
 
-  <h4 className={`font-semibold ${
-    task.status === 'done'
-      ? 'text-emerald-600 line-through dark:text-emerald-400'
-      : ''
-  }`}>
-    {task.title}
-  </h4>
-</div>
+        <p className="mt-1 text-sm text-slate-500">
+          Não encontramos tarefas com os filtros selecionados.
+          Experimente ajustar sua pesquisa.
+        </p>
 
-                    {task.notes && (
-                      <p className="mt-1 text-sm text-slate-500">
-                        {task.notes}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={task.status}
-                      onChange={(event) =>
-                        onMoveTask(task.id, event.target.value as TaskStatus)
-                      }
-                      className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
-                        getStatusColor(task.status)
-                      }`}
-                    >
-                      {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <button
-                      type="button"
-                      onClick={() => onEditTask(task)}
-                      title="Editar tarefa"
-                      className="rounded-lg border border-slate-700/40 p-2 text-slate-500 transition hover:text-indigo-500"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (window.confirm('Deseja realmente excluir esta tarefa?')) {
-                          onDeleteTask(task.id);
-                        }
-                      }}
-                      title="Excluir tarefa"
-                      className="rounded-lg border border-slate-700/40 p-2 text-slate-500 transition hover:text-rose-500"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setTypeFilter('all');
+              setStatusFilter('all');
+              setSortBy('default');
+            }}
+            className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          >
+            Limpar filtros
+          </button>
         )}
+      </>
+    )}
+  </div>
+) : (
+  sortedTasks.map((task) => (
+    <article
+      key={task.id}
+      className={`rounded-xl border p-4 transition ${
+        task.status === 'done'
+          ? isLight
+            ? 'border-emerald-200 bg-emerald-50/50'
+            : 'border-emerald-900/50 bg-emerald-950/20'
+          : isLight
+            ? 'border-slate-200 bg-white'
+            : 'border-slate-800 bg-slate-900'
+      }`}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-md px-2 py-1 text-xs font-semibold ${
+                task.kind === 'study'
+                  ? 'bg-violet-500/15 text-violet-500'
+                  : 'bg-indigo-500/15 text-indigo-500'
+              }`}
+            >
+              {task.kind === 'study' ? (
+                <span className="inline-flex items-center gap-1">
+                  <BookOpen className="h-3 w-3" />
+                  Estudo
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Code2 className="h-3 w-3" />
+                  Projeto
+                </span>
+              )}
+            </span>
+          </div>
+
+          <div className="mt-2 flex items-center gap-2">
+            {task.status === 'done' && (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+            )}
+
+            <h4
+              className={`font-semibold ${
+                task.status === 'done'
+                  ? 'text-emerald-600 line-through dark:text-emerald-400'
+                  : ''
+              }`}
+            >
+              {task.title}
+            </h4>
+          </div>
+
+          {task.notes && (
+            <p className="mt-1 text-sm text-slate-500">
+              {task.notes}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={task.status}
+            onChange={(event) =>
+              onMoveTask(task.id, event.target.value as TaskStatus)
+            }
+            className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
+              getStatusColor(task.status)
+            }`}
+          >
+            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => onEditTask(task)}
+            title="Editar tarefa"
+            className="rounded-lg border border-slate-700/40 p-2 text-slate-500 transition hover:text-indigo-500"
+          >
+            <Pencil className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('Deseja realmente excluir esta tarefa?')) {
+                onDeleteTask(task.id);
+              }
+            }}
+            title="Excluir tarefa"
+            className="rounded-lg border border-slate-700/40 p-2 text-slate-500 transition hover:text-rose-500"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </article>
+  ))
+)}
+
       </div>
     </section>
   );
