@@ -9,6 +9,7 @@ import { TodayView } from './components/TodayView';
 import { usePlannerStore } from './hooks/usePlannerStore';
 import type { PlannerTask, TabId, WeeklyBlock } from './types/planner';
 import { calculateStreak } from './utils/format';
+import { TodoView } from './components/TodoView';
 
 export function App() {
   const store = usePlannerStore();
@@ -74,6 +75,18 @@ export function App() {
             }}
           />
         )}
+        {activeTab === 'todo' && (
+  <TodoView
+    theme={store.settings.theme}
+    tasks={store.tasks}
+    onMoveTask={(id, status) => void store.moveTask(id, status)}
+    onEditTask={(task) => {
+      setEditingTask(task);
+      setTaskModalOpen(true);
+    }}
+    onDeleteTask={(id) => void store.deleteTask(id)}
+  />
+)}
 
         {activeTab === 'schedule' && (
           <ScheduleView
