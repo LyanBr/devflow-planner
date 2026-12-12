@@ -23,7 +23,7 @@ export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
 
 interface TaskRow {
   id: string;
-  project_id: string;
+  project_id: string | null;
   kind: 'study' | 'project';
   status: TaskStatus;
   estimate: number;

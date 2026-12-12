@@ -4,7 +4,7 @@ export type TaskKind = 'study' | 'project';
 export type TaskStatus = 'todo' | 'studying' | 'doing' | 'done';
 
 export type BlockCategory = 'study' | 'project' | 'chore' | 'rest';
-export type TabId = 'today' | 'schedule' | 'kanban' | 'stats';
+export type TabId = 'today' | 'todo' | 'schedule' | 'kanban' | 'stats';
 export type ThemeMode = 'dark' | 'light';
 
 export interface Project {
@@ -19,7 +19,7 @@ export interface Project {
 
 export interface PlannerTask {
   id: string;
-  projectId: string;
+  projectId: string | null;
   kind: TaskKind;
   status: TaskStatus;
   estimate: number;
