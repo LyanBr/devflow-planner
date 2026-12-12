@@ -135,6 +135,7 @@ export function App() {
       </main>
 
       <TaskModal
+        allowProjectSelection={activeTab !== 'todo'}
         open={taskModalOpen}
         theme={store.settings.theme}
         initialTask={editingTask}

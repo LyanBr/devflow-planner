@@ -11,6 +11,7 @@ import type {
 } from '../types/planner';
 
 interface TaskModalProps {
+  allowProjectSelection: boolean;
   open: boolean;
   theme: ThemeMode;
   initialTask: PlannerTask | null;
@@ -24,6 +25,7 @@ export function TaskModal({
   theme,
   initialTask,
   defaultProjectId,
+  allowProjectSelection,
   onClose,
   onSave
 }: TaskModalProps) {
@@ -37,12 +39,16 @@ export function TaskModal({
   useEffect(() => {
     if (!open) return;
     setTitle(initialTask?.title ?? '');
-    setProjectId(initialTask?.projectId ?? defaultProjectId);
+    if (allowProjectSelection) {
+  setProjectId(initialTask?.projectId ?? defaultProjectId);
+} else {
+  setProjectId(null);
+}
     setKind(initialTask?.kind ?? 'project');
     setStatus(initialTask?.status ?? 'todo');
     setEstimate(initialTask?.estimate ?? 60);
     setNotes(initialTask?.notes ?? '');
-  }, [open, initialTask, defaultProjectId]);
+  }, [open, initialTask, defaultProjectId, allowProjectSelection]);
 
   if (!open) return null;
 
@@ -70,7 +76,7 @@ export function TaskModal({
             onSave({
               id: initialTask?.id,
               title: title.trim(),
-              projectId: projectId || null,
+              projectId: allowProjectSelection ? projectId || null : null,
               kind,
               status,
               estimate: Number(estimate) || 60,
@@ -92,7 +98,7 @@ export function TaskModal({
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+            {allowProjectSelection && (<div>
               <label className="mb-1 block text-xs font-semibold opacity-75">Projeto</label>
               <select
                 value={projectId ?? ''}
@@ -106,7 +112,7 @@ export function TaskModal({
                   </option>
                 ))}
               </select>
-            </div>
+            </div>)}
             <div>
               <label className="mb-1 block text-xs font-semibold opacity-75">Tipo</label>
               <select

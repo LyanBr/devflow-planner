@@ -9,9 +9,9 @@ import {
   Code2
 } from 'lucide-react';
 
-import { PROJECTS } from '../data/roadmap';
+
 import type { PlannerTask, TaskStatus, ThemeMode } from '../types/planner';
-import { getProjectById } from '../utils/format';
+
 
 interface TodoViewProps {
   theme: ThemeMode;
@@ -43,56 +43,54 @@ export function TodoView({
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [projectFilter, setProjectFilter] = useState('all');
+
 
   const filteredTasks = useMemo(() => {
-    return tasks.filter((task) => {
-      const query = search.trim().toLowerCase();
+  return tasks.filter((task) => {
+    // A To-do List aceita somente tarefas sem projeto.
+    if (task.projectId !== null) {
+      return false;
+    }
 
-      if (
-        query &&
-        !`${task.title} ${task.notes}`.toLowerCase().includes(query)
-      ) {
-        return false;
-      }
+    const query = search.trim().toLowerCase();
 
-      if (typeFilter !== 'all' && task.kind !== typeFilter) {
-        return false;
-      }
+    if (
+      query &&
+      !`${task.title} ${task.notes}`.toLowerCase().includes(query)
+    ) {
+      return false;
+    }
 
-      if (projectFilter === 'none' && task.projectId !== null) {
-        return false;
-      }
+    if (typeFilter !== 'all' && task.kind !== typeFilter) {
+      return false;
+    }
 
-      if (
-        projectFilter !== 'all' &&
-        projectFilter !== 'none' &&
-        task.projectId !== projectFilter
-      ) {
-        return false;
-      }
+    if (statusFilter === 'pending' && task.status !== 'todo') {
+      return false;
+    }
 
-      if (statusFilter === 'pending' && task.status !== 'todo') {
-        return false;
-      }
+    if (
+      statusFilter === 'progress' &&
+      task.status !== 'studying' &&
+      task.status !== 'doing'
+    ) {
+      return false;
+    }
 
-      if (
-        statusFilter === 'progress' &&
-        task.status !== 'studying' &&
-        task.status !== 'doing'
-      ) {
-        return false;
-      }
+    if (statusFilter === 'done' && task.status !== 'done') {
+      return false;
+    }
 
-      if (statusFilter === 'done' && task.status !== 'done') {
-        return false;
-      }
+    return true;
+  });
+}, [tasks, search, typeFilter, statusFilter]);
+  
 
-      return true;
-    });
-  }, [tasks, search, typeFilter, statusFilter, projectFilter]);
+  const generalTasks = tasks.filter((task) => task.projectId === null);
 
-  const completedTasks = tasks.filter((task) => task.status === 'done').length;
+const completedTasks = generalTasks.filter(
+  (task) => task.status === 'done'
+).length;
 
   const getStatusColor = (status: TaskStatus) => {
     if (status === 'done') {
@@ -124,12 +122,12 @@ export function TodoView({
         }`}>
           <p className="text-xs text-slate-500">Tarefas concluídas</p>
           <p className="text-xl font-bold">
-            {completedTasks} <span className="text-sm font-normal text-slate-500">/ {tasks.length}</span>
+            {completedTasks} <span className="text-sm font-normal text-slate-500">/ {generalTasks.length}</span>
           </p>
         </div>
       </div>
 
-      <div className={`grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-4 ${
+      <div className={`grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-3 ${
         isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-slate-900'
       }`}>
         <div className="relative">
@@ -172,21 +170,6 @@ export function TodoView({
           <option value="done">Concluídas</option>
         </select>
 
-        <select
-          value={projectFilter}
-          onChange={(event) => setProjectFilter(event.target.value)}
-          className={`rounded-xl border px-3 py-2 text-sm ${
-            isLight ? 'border-slate-200 bg-slate-50' : 'border-slate-700 bg-slate-950'
-          }`}
-        >
-          <option value="all">Todos os projetos</option>
-          <option value="none">Sem projeto</option>
-          {PROJECTS.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.title}
-            </option>
-          ))}
-        </select>
       </div>
 
       <div className="space-y-3">
@@ -209,10 +192,7 @@ export function TodoView({
           </div>
         ) : (
           filteredTasks.map((task) => {
-            const project = task.projectId
-              ? getProjectById(task.projectId)
-              : null;
-
+           
             return (
               <article
                 key={task.id}
@@ -241,13 +221,7 @@ export function TodoView({
                         )}
                       </span>
 
-                      {project ? (
-                        <span className="text-xs text-slate-500">
-                          {project.title}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-slate-500">Sem projeto</span>
-                      )}
+                      
                     </div>
 
                     <h4 className={`mt-2 font-semibold ${
